@@ -88,24 +88,25 @@ EyeRest는 의료기기나 진단·치료 프로그램이 아닙니다. 입력 �
 
 #### 20초 휴식
 
-작업 주기가 끝나면 20초 휴식 타이머를 보여줍니다. 30명이 태블릿 읽기 과제를 수행한 연구에서는 여러 예약 휴식 간격이 증상, 읽기 속도, 정확도에 유의한 차이를 보이지 않았습니다. 2026년 100명의 건강한 성인을 대상으로 한 노트북 게임 실험에서는 일부 시각 기능 지표의 차이가 보고됐습니다. 과제와 측정 지표가 다르므로 어느 연구도 EyeRest의 설정 효과를 직접 입증하지 않습니다.
+작업 주기가 끝나면 20초 휴식 타이머를 보여줍니다. 30명이 태블릿 읽기 과제를 수행한 연구에서는 여러 예약 휴식 간격이 증상, 읽기 속도, 정확도에 유의한 차이를 보이지 않았습니다. 반면 증상이 있는 컴퓨터 사용자 29명에게 2주간 20-20-20 알림을 준 연구에서는 디지털 눈 피로와 건조 증상이 줄었으나, 양안시 기능과 건조안 징후는 크게 달라지지 않았습니다. 2026년 100명의 건강한 성인을 대상으로 한 노트북 게임 실험에서는 일부 시각 기능 지표의 차이가 보고됐습니다. 결과가 엇갈리고 과제와 측정 지표가 다르므로 어느 연구도 EyeRest의 설정 효과를 직접 입증하지 않습니다.
 
 #### 대학생의 실제 요구
 
-요구조사와 사용성 평가를 계획하고 있으나 아직 실시하지 않았습니다. 따라서 대학생의 증상 빈도나 기능 선호에 관한 조사 결과는 없으며, 현재는 사용자 요구를 확인하기 위한 계획만 제시합니다.
+구글 폼 요구조사를 진행 중이며 2026년 11월 26일 기준 응답은 2명입니다. 계획 인원(10–20명)에 못 미치므로 아직 대학생의 증상 빈도나 기능 선호에 관한 결론은 내리지 않습니다. 사용성 평가는 실시하지 않았습니다.
 
 ### 참고 문헌
 
 1. Seguí M del M, et al. “A reliable and valid questionnaire was developed to measure computer vision syndrome at the workplace.” *Journal of Clinical Epidemiology*. 2015;68(6):662–673. [PubMed](https://pubmed.ncbi.nlm.nih.gov/25744132/)
 2. Johnson S, Rosenfield M. “20-20-20 Rule: Are These Numbers Justified?” *Optometry and Vision Science*. 2023;100(1):52–56. [PubMed](https://pubmed.ncbi.nlm.nih.gov/36473088/)
 3. Biswas V, et al. “Effect of the 20-20-20 rule during laptop gaming on binocular vision and dry eye parameters in healthy adults.” *Strabismus*. Published online October 26, 2026. [PubMed](https://pubmed.ncbi.nlm.nih.gov/42929271/)
-4. “Determinants of digital eye strain among university students in a district of India: a cross-sectional study.” *BMC Ophthalmology*. 2023. 이 연구는 대학생 345명을 대상으로 CVS-Q를 사용했습니다. 특정 대학의 조사 사례이며 EyeRest 사용자 집단의 결과를 대신하지 않습니다. [논문 전문](https://pmc.ncbi.nlm.nih.gov/articles/PMC10182338/)
+4. Sharma A, Satija J, Antil P, Dahiya R, Shekhawat S. “Determinants of digital eye strain among university students in a district of India: a cross-sectional study.” *Journal of Public Health (Berlin)*. 2023. doi:10.1007/s10389-023-01924-2. 이 연구는 대학생 345명을 대상으로 CVS-Q를 사용했습니다. 특정 대학의 조사 사례이며 EyeRest 사용자 집단의 결과를 대신하지 않습니다. [논문 전문](https://pmc.ncbi.nlm.nih.gov/articles/PMC10182338/)
+5. Talens-Estarelles C, et al. “The effects of breaks on digital eye strain, dry eye and binocular vision: Testing the 20-20-20 rule.” *Contact Lens and Anterior Eye*. 2023;46(2):101744. [PubMed](https://pubmed.ncbi.nlm.nih.gov/35963776/)
 
 ## 사용자 조사 계획
 
 ### 요구조사
 
-**상태: 미실시.** 대학생 10–20명을 대상으로 익명 탐색 설문을 계획합니다. 이 규모의 편의 표본은 설계 의견을 모으기 위한 것이며, 전체 대학생의 증상 유병률이나 선호도를 추정하는 근거로 사용하지 않습니다.
+**상태: 진행 중 (2026년 11월 26일 기준 응답 2명).** 대학생 10–20명을 대상으로 익명 탐색 설문을 진행합니다. 이 규모의 편의 표본은 설계 의견을 모으기 위한 것이며, 전체 대학생의 증상 유병률이나 선호도를 추정하는 근거로 사용하지 않습니다.
 
 조사할 내용:
 
@@ -166,7 +167,7 @@ TY_1-1/
 
 ## 다음 작업
 
-1. 익명 요구조사 문항을 확정하고 학교·수업의 참여자 안내 기준을 확인합니다.
+1. 익명 요구조사 응답을 계획 인원(10–20명)까지 받습니다.
 2. 설문 결과는 표본 수와 한계를 함께 기록하고 입력 항목·안내 문구 수정에만 활용합니다.
 3. 사용성 평가를 진행해 화면 흐름과 조작 혼동을 확인합니다.
 4. 문헌 근거, 사용자 의견, 설계 가정을 문서와 발표자료에서 구분합니다.
