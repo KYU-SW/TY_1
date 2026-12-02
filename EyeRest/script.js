@@ -354,7 +354,8 @@ function beginSession() {
 }
 
 function beginBreak() {
-  recordActiveWorkSegment();
+  // 작업시간은 마감 시각까지만 합산한다(탭 전환 등으로 전환이 늦어도 초과분 제외).
+  recordActiveWorkSegment(Math.min(performance.now(), workDeadline));
   clearTimerInterval();
   phase = "break";
   workRemainingMs = 0;
@@ -450,12 +451,8 @@ function finishSession() {
 
   if (phase === "work") {
     const now = performance.now();
-    const remainingMs = Math.max(0, workDeadline - now);
-    if (remainingMs === 0) {
-      beginBreak();
-      return;
-    }
-    recordActiveWorkSegment(now);
+    // 마감 뒤에 들어온 종료 입력도 종료로 처리하고, 작업시간은 마감 시각까지만 합산한다.
+    recordActiveWorkSegment(Math.min(now, workDeadline));
   }
 
   clearTimerInterval();

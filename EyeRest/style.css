@@ -682,7 +682,7 @@ button.info-button.active {
   border-radius: 10px;
 }
 
-.summary-item span {
+.summary-item > span {
   color: #5c7377;
   font-size: 12px;
 }
