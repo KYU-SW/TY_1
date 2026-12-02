@@ -74,21 +74,25 @@ EyeRest는 의료기기나 진단·치료 프로그램이 아닙니다. 입력 �
 
 ### 설계 항목별 근거와 한계
 
+#### 해결할 문제
+
+장시간 PC 화면을 쓰는 대학생의 눈 불편과 휴식 미루기를 다룹니다. 인도 한 의과대학 학부생 345명을 CVS-Q로 조사한 연구에서 디지털 눈 피로 유병률 45.5%가 보고됐습니다 [4]. 한 기관 의대생을 대상으로 한 조사이므로 EyeRest 사용자 집단의 결과를 대신하지 않으며, 휴식을 미루는 문제는 요구조사로 확인합니다.
+
 #### 눈 관련 증상
 
-피로, 건조감, 흐릿함, 눈 통증·압박감을 간결한 입력 후보로 사용합니다. 컴퓨터 시각 증상 설문(CVS-Q)은 문헌·전문가 검토, 예비·파일럿·재검사와 심리측정 평가를 거쳐 16개 증상을 다루도록 개발됐습니다. EyeRest의 네 항목은 간단히 줄여 구성한 후보이며, 별도로 타당화되지 않았습니다.
+피로, 건조감, 흐릿함, 눈 통증·압박감을 간결한 입력 후보로 사용합니다. 컴퓨터 시각 증상 설문(CVS-Q)은 문헌·전문가 검토, 예비·파일럿·재검사와 심리측정 평가를 거쳐 16개 증상을 다루도록 개발됐으며, 16개 증상의 빈도와 강도를 함께 평가합니다 [1]. EyeRest의 네 항목은 간단히 줄여 구성한 후보이며, 별도로 타당화되지 않았습니다.
 
 #### 0–5점과 총점 구간
 
-네 항목에 같은 비중을 적용해 합산하고 0–5, 6–12, 13–20점으로 요약합니다. 이는 초기 화면 설계 규칙입니다. 가중치와 구간은 임상 기준이 아니며 질환이나 위험도를 판정하지 않습니다. 사용자가 점수 기준을 이해하는지도 아직 평가하지 않았습니다.
+네 항목에 같은 비중을 적용해 합산하고 0–5, 6–12, 13–20점으로 요약합니다. 이는 초기 화면 설계 규칙입니다. 가중치와 구간은 임상 기준이 아니며 질환이나 위험도를 판정하지 않습니다. CVS-Q의 빈도×강도 채점과도 다릅니다. 사용자가 점수 기준을 이해하는지도 아직 평가하지 않았습니다.
 
 #### 작업시간 선택
 
-사용자가 10·15·20분 또는 직접 설정을 선택합니다. 이 선택지는 사용 편의를 위한 초기 옵션이며, 어느 시간이 최적이거나 의학적으로 권장된다는 의미는 아닙니다.
+사용자가 10·15·20분 또는 직접 설정(1–120분)을 선택하며, 기본값은 20분입니다. 20분 기본값은 20-20-20 규칙의 간격을 참고했습니다 [2][5]. 이 선택지는 사용 편의를 위한 초기 옵션이며, 어느 시간이 최적이거나 의학적으로 권장된다는 의미는 아닙니다.
 
 #### 20초 휴식
 
-작업 주기가 끝나면 20초 휴식 타이머를 보여줍니다. 30명이 태블릿 읽기 과제를 수행한 연구에서는 여러 예약 휴식 간격이 증상, 읽기 속도, 정확도에 유의한 차이를 보이지 않았습니다. 반면 증상이 있는 컴퓨터 사용자 29명에게 2주간 20-20-20 알림을 준 연구에서는 디지털 눈 피로와 건조 증상이 줄었으나, 양안시 기능과 건조안 징후는 크게 달라지지 않았습니다. 2026년 100명의 건강한 성인을 대상으로 한 노트북 게임 실험에서는 일부 시각 기능 지표의 차이가 보고됐습니다. 결과가 엇갈리고 과제와 측정 지표가 다르므로 어느 연구도 EyeRest의 설정 효과를 직접 입증하지 않습니다.
+작업 주기가 끝나면 20초 휴식 타이머를 보여줍니다. 30명이 태블릿 읽기 과제를 수행한 연구에서는 여러 예약 휴식 간격이 증상, 읽기 속도, 정확도에 유의한 차이를 보이지 않았습니다 [2]. 반면 증상이 있는 컴퓨터 사용자 29명에게 2주간 20-20-20 알림을 준 연구에서는 디지털 눈 피로와 건조 증상이 줄었으나, 양안시 기능과 건조안 징후는 크게 달라지지 않았습니다 [5]. 2026년 100명의 건강한 성인을 대상으로 한 노트북 게임 실험에서는 규칙을 지키지 않은 집단에서 조절근점·폭주근점·이향운동 기민성이 더 나빠져 일부 양안시 지표의 차이가 보고됐습니다 [3]. 결과가 엇갈리고 과제와 측정 지표가 다르므로 어느 연구도 EyeRest의 설정 효과를 직접 입증하지 않습니다.
 
 #### 대학생의 실제 요구
 
@@ -98,8 +102,8 @@ EyeRest는 의료기기나 진단·치료 프로그램이 아닙니다. 입력 �
 
 1. Seguí M del M, et al. “A reliable and valid questionnaire was developed to measure computer vision syndrome at the workplace.” *Journal of Clinical Epidemiology*. 2015;68(6):662–673. [PubMed](https://pubmed.ncbi.nlm.nih.gov/25744132/)
 2. Johnson S, Rosenfield M. “20-20-20 Rule: Are These Numbers Justified?” *Optometry and Vision Science*. 2023;100(1):52–56. [PubMed](https://pubmed.ncbi.nlm.nih.gov/36473088/)
-3. Biswas V, et al. “Effect of the 20-20-20 rule during laptop gaming on binocular vision and dry eye parameters in healthy adults.” *Strabismus*. Published online October 26, 2026. [PubMed](https://pubmed.ncbi.nlm.nih.gov/42929271/)
-4. Sharma A, Satija J, Antil P, Dahiya R, Shekhawat S. “Determinants of digital eye strain among university students in a district of India: a cross-sectional study.” *Journal of Public Health (Berlin)*. 2023. doi:10.1007/s10389-023-01924-2. 이 연구는 대학생 345명을 대상으로 CVS-Q를 사용했습니다. 특정 대학의 조사 사례이며 EyeRest 사용자 집단의 결과를 대신하지 않습니다. [논문 전문](https://pmc.ncbi.nlm.nih.gov/articles/PMC10182338/)
+3. Biswas V, et al. “Effect of the 20-20-20 rule during laptop gaming on binocular vision and dry eye parameters in healthy adults.” *Strabismus*. Published online October 26, 2026:1–8. doi:10.1080/09273972.2026.2748362. [PubMed](https://pubmed.ncbi.nlm.nih.gov/42929271/)
+4. Sharma A, Satija J, Antil P, Dahiya R, Shekhawat S. “Determinants of digital eye strain among university students in a district of India: a cross-sectional study.” *Journal of Public Health (Berlin)*. 2023. doi:10.1007/s10389-023-01924-2. 인도 한 의과대학 학부생 345명을 CVS-Q로 조사해 디지털 눈 피로 유병률 45.5%를 보고했습니다. 한 기관의 조사 사례이며 EyeRest 사용자 집단의 결과를 대신하지 않습니다. [논문 전문](https://pmc.ncbi.nlm.nih.gov/articles/PMC10182338/)
 5. Talens-Estarelles C, et al. “The effects of breaks on digital eye strain, dry eye and binocular vision: Testing the 20-20-20 rule.” *Contact Lens and Anterior Eye*. 2023;46(2):101744. [PubMed](https://pubmed.ncbi.nlm.nih.gov/35963776/)
 
 ## 사용자 조사 계획
