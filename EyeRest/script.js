@@ -269,11 +269,12 @@ function applyCustomTime() {
     timeSelectionError.textContent = "작업시간은 1~120분 사이의 정수로 입력해 주세요.";
     timeSelectionError.hidden = false;
     customWorkMinutes.focus();
-    return;
+    return false;
   }
 
   updateSelectedTime(minutes);
   liveStatus.textContent = `작업시간을 ${minutes}분으로 설정했습니다.`;
+  return true;
 }
 
 applyCustomTimeButton?.addEventListener("click", applyCustomTime);
@@ -299,15 +300,15 @@ function updateWorkDisplay() {
 
 function updateSessionResults() {
   const totalResponses = completedBreaks + postponedBreaks;
-  const completionRate = totalResponses === 0
-    ? 0
-    : Math.round((completedBreaks / totalResponses) * 100);
 
   totalWorkTimeElement.textContent = formatTime(sessionWorkMs);
   resultWorkMinutesElement.textContent = String(selectedWorkMinutes);
   resultCompletedBreaksElement.textContent = String(completedBreaks);
   resultPostponedBreaksElement.textContent = String(postponedBreaks);
-  completionRateElement.textContent = `${completionRate}%`;
+  // 휴식 응답이 한 번도 없으면 0%(전부 연기)와 구분되도록 '응답 없음'으로 표시한다.
+  completionRateElement.textContent = totalResponses === 0
+    ? "응답 없음"
+    : `${Math.round((completedBreaks / totalResponses) * 100)}%`;
 }
 
 function recordActiveWorkSegment(endedAt = performance.now()) {
@@ -344,6 +345,11 @@ function beginWorkCycle() {
 }
 
 function beginSession() {
+  // 직접 설정 칸에 값을 넣고 [적용]을 누르지 않은 채 시작하면 그 값을 먼저 적용한다(잘못된 값이면 시작하지 않음).
+  if (customWorkMinutes.value.trim() !== "" && Number(customWorkMinutes.value) !== selectedWorkMinutes) {
+    if (!applyCustomTime()) return;
+  }
+
   sessionWorkMs = 0;
   completedBreaks = 0;
   postponedBreaks = 0;
@@ -354,7 +360,8 @@ function beginSession() {
 }
 
 function beginBreak() {
-  recordActiveWorkSegment();
+  // 작업시간은 마감 시각까지만 합산한다(탭 전환 등으로 전환이 늦어도 초과분 제외).
+  recordActiveWorkSegment(Math.min(performance.now(), workDeadline));
   clearTimerInterval();
   phase = "break";
   workRemainingMs = 0;
@@ -450,12 +457,8 @@ function finishSession() {
 
   if (phase === "work") {
     const now = performance.now();
-    const remainingMs = Math.max(0, workDeadline - now);
-    if (remainingMs === 0) {
-      beginBreak();
-      return;
-    }
-    recordActiveWorkSegment(now);
+    // 마감 뒤에 들어온 종료 입력도 종료로 처리하고, 작업시간은 마감 시각까지만 합산한다.
+    recordActiveWorkSegment(Math.min(now, workDeadline));
   }
 
   clearTimerInterval();
