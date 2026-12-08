@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EyeRest 자동 회귀시험</title>
+  <style>
+    body { font-family: system-ui, "Malgun Gothic", sans-serif; margin: 24px; color: #1f2933; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    #summary { font-weight: 700; margin: 12px 0; font-size: 1.1rem; }
+    .pass { color: #0c7a43; }
+    .fail { color: #b42318; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { border: 1px solid #d0d5dd; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f2f4f7; }
+    td.result { white-space: nowrap; font-weight: 700; }
+    iframe { width: 420px; height: 300px; border: 1px solid #d0d5dd; margin-top: 16px; }
+    p.note { color: #475467; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>EyeRest 자동 회귀시험</h1>
+  <p class="note">
+    실제 앱(index.html)을 아래 iframe에 불러와, 시간을 가짜 시계로 앞당기며 화면 결과를 확인합니다.
+    시험마다 앱을 새로 불러오므로 서로 영향을 주지 않습니다.
+    로컬에서는 <code>file://</code>로 열면 iframe 접근이 막히므로 웹 서버로 열어야 합니다(README 참고).
+  </p>
+  <div id="summary">시험 실행 중…</div>
+  <table>
+    <thead><tr><th>번호</th><th>시험 내용</th><th>결과</th><th>상세</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <iframe id="app" title="시험 대상 EyeRest 앱"></iframe>
+
+  <script>
+    const frame = document.getElementById("app");
+    const tests = [];
+    const test = (id, name, fn) => tests.push({ id, name, fn });
+
+    // ── 시험 도구 ──────────────────────────────────────────
+    // 앱을 새로 불러오고, performance.now·setInterval·Date를 가짜 시계로 바꾼다.
+    // 앱은 이 함수들을 호출할 때마다 window에서 찾으므로 불러온 뒤에 바꿔도 적용된다.
+    function loadApp(startWallClock = Date.UTC(2026, 11, 11, 3, 0, 0)) {
+      return new Promise((resolve, reject) => {
+        frame.onload = () => {
+          const win = frame.contentWindow;
+          if (!win || !win.document || !win.document.getElementById("startSessionButton")) {
+            reject(new Error("앱을 불러오지 못했습니다(웹 서버로 열었는지 확인)."));
+            return;
+          }
+          const clock = { now: 1000, intervals: new Map(), nextId: 1, wallStart: startWallClock };
+          Object.defineProperty(win.performance, "now", { configurable: true, value: () => clock.now });
+          win.setInterval = (fn, ms) => { const id = clock.nextId++; clock.intervals.set(id, { fn, ms, last: clock.now }); return id; };
+          win.clearInterval = (id) => { clock.intervals.delete(id); };
+          const RealDate = win.Date;
+          win.Date = class extends RealDate {
+            constructor(...args) { if (args.length) super(...args); else super(clock.wallStart + clock.now); }
+            static now() { return clock.wallStart + clock.now; }
+          };
+          win.HTMLElement.prototype.scrollIntoView = () => {};
+          win.scrollTo = () => {};
+          resolve(makeApi(win, clock));
+        };
+        frame.src = "index.html?test=" + Math.random();
+      });
+    }
+
+    function makeApi(win, clock) {
+      const doc = win.document;
+      const $ = (id) => doc.getElementById(id);
+      return {
+        win, $,
+        text: (id) => $(id).textContent.trim(),
+        visible: (id) => !$(id).hidden,
+        click: (id) => $(id).click(),
+        setScores(values) {
+          ["fatigue", "dryness", "blur", "discomfort"].forEach((key, i) => {
+            $(key).value = String(values[i]);
+            $(key).dispatchEvent(new win.Event("input"));
+          });
+        },
+        typeMinutes(value) {
+          $("customWorkMinutes").value = value;
+          $("customWorkMinutes").dispatchEvent(new win.Event("input"));
+        },
+        // 탭이 보이는 상태: 250ms 간격 타이머를 그대로 실행하며 시간을 앞당긴다.
+        tick(ms) {
+          const end = clock.now + ms;
+          while (clock.now < end) {
+            clock.now = Math.min(end, clock.now + 250);
+            [...clock.intervals.values()].forEach((t) => {
+              if (clock.now - t.last >= t.ms) { t.last = clock.now; t.fn(); }
+            });
+          }
+        },
+        // 탭이 숨겨진 상태: 타이머가 돌지 않은 채 시간만 흐른다.
+        sleep(ms) {
+          clock.now += ms;
+          clock.intervals.forEach((t) => { t.last = clock.now; });
+        },
+        // 탭으로 돌아옴: visibilitychange 이벤트를 보낸다.
+        returnToTab() { doc.dispatchEvent(new win.Event("visibilitychange")); }
+      };
+    }
+
+    function expectEqual(actual, expected, label) {
+      if (actual !== expected) {
+        throw new Error(`${label}: 기대 "${expected}", 실제 "${actual}"`);
+      }
+    }
+
+    async function startWork(minutes) {
+      const app = await loadApp();
+      app.click("checkButton");
+      if (minutes !== 20) {
+        app.typeMinutes(String(minutes));
+        app.click("applyCustomTimeButton");
+      }
+      app.click("startSessionButton");
+      return app;
+    }
+
+    // ── 시험 항목 ──────────────────────────────────────────
+    test("RT-01", "증상 점수 합산과 3구간 경계(5/6, 12/13점)", async () => {
+      const app = await loadApp();
+      const cases = [
+        [[3, 2, 1, 1], "7", "현재 불편감 있음"],
+        [[2, 1, 1, 1], "5", "현재 불편감 낮음"],
+        [[2, 2, 1, 1], "6", "현재 불편감 있음"],
+        [[3, 3, 3, 3], "12", "현재 불편감 있음"],
+        [[4, 3, 3, 3], "13", "현재 불편감 높음"],
+        [[5, 5, 5, 5], "20", "현재 불편감 높음"]
+      ];
+      for (const [scores, total, level] of cases) {
+        app.setScores(scores);
+        app.click("checkButton");
+        expectEqual(app.text("totalScore"), total, `${scores} 총점`);
+        expectEqual(app.text("statusBadge"), level, `${scores} 구간`);
+      }
+      return "6개 경계값 모두 일치";
+    });
+
+    test("RT-02", "직접 설정 작업시간 검증(1~120 정수만 허용)", async () => {
+      const app = await loadApp();
+      for (const bad of ["0", "121", "1.5", "-3", ""]) {
+        app.typeMinutes(bad);
+        app.click("applyCustomTimeButton");
+        expectEqual(app.visible("timeSelectionError"), true, `"${bad}" 오류 표시`);
+        expectEqual(app.text("selectedWorkMinutes"), "20", `"${bad}" 입력 뒤 선택 시간 유지`);
+      }
+      for (const good of ["1", "120"]) {
+        app.typeMinutes(good);
+        app.click("applyCustomTimeButton");
+        expectEqual(app.visible("timeSelectionError"), false, `"${good}" 오류 없음`);
+        expectEqual(app.text("selectedWorkMinutes"), good, `"${good}" 적용`);
+      }
+      return "잘못된 값 5개 거부, 경계값 1·120 적용";
+    });
+
+    test("RT-03", "[적용]을 누르지 않은 직접 입력값도 시작 시 적용(D-04)", async () => {
+      let app = await loadApp();
+      app.typeMinutes("7");
+      app.click("startSessionButton");
+      expectEqual(app.visible("workCard"), true, "작업 화면 표시");
+      expectEqual(app.text("workCycleLabel"), "7분", "작업 주기");
+      expectEqual(app.text("workTimer"), "07:00", "남은 시간");
+
+      app = await loadApp();
+      app.typeMinutes("200");
+      app.click("startSessionButton");
+      expectEqual(app.visible("workCard"), false, "잘못된 값이면 시작하지 않음");
+      expectEqual(app.visible("timeSelectionError"), true, "오류 표시");
+      return "7분 적용, 200분은 시작 차단";
+    });
+
+    test("RT-04", "정상 주기: 작업 1분 → 20초 휴식 → 완료 → 세션 결과", async () => {
+      const app = await startWork(1);
+      app.tick(59 * 1000);
+      expectEqual(app.visible("breakCard"), false, "59초에는 아직 작업 중");
+      app.tick(1000);
+      expectEqual(app.visible("breakCard"), true, "60초에 휴식 화면");
+      expectEqual(app.$("completeBreakButton").disabled, true, "휴식 중 완료 버튼 잠김");
+      app.tick(20 * 1000);
+      expectEqual(app.$("completeBreakButton").disabled, false, "20초 뒤 완료 버튼 열림");
+      app.click("completeBreakButton");
+      expectEqual(app.visible("workCard"), true, "다음 작업 주기 시작");
+      app.tick(30 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("totalWorkTime"), "01:30", "실제 작업시간(휴식 제외)");
+      expectEqual(app.text("resultCompletedBreaks"), "1", "완료 횟수");
+      expectEqual(app.text("resultPostponedBreaks"), "0", "연기 횟수");
+      expectEqual(app.text("completionRate"), "100%", "수행률");
+      return "작업 01:30, 완료 1, 수행률 100%";
+    });
+
+    test("RT-05", "탭 전환: 숨긴 동안 마감이 지나도 작업시간은 마감까지만 합산(D-01)", async () => {
+      const app = await startWork(1);
+      app.tick(10 * 1000);
+      app.sleep(5 * 60 * 1000);
+      app.returnToTab();
+      expectEqual(app.visible("breakCard"), true, "돌아오면 바로 휴식 화면");
+      app.click("endSessionFromBreakButton");
+      expectEqual(app.text("totalWorkTime"), "01:00", "작업시간 과계산 없음");
+      expectEqual(app.text("completionRate"), "응답 없음", "휴식 응답 없음");
+      return "5분 넘게 숨겨도 작업 01:00";
+    });
+
+    test("RT-06", "마감 직후 타이머보다 먼저 들어온 종료 입력(D-02)", async () => {
+      const app = await startWork(1);
+      app.sleep(90 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.visible("sessionResultCard"), true, "세션 결과 표시");
+      expectEqual(app.text("totalWorkTime"), "01:00", "작업시간은 마감까지만");
+      return "종료 우선 처리, 작업 01:00";
+    });
+
+    test("RT-07", "마감 직후 일시 정지를 누르면 휴식으로 넘어감", async () => {
+      const app = await startWork(1);
+      app.sleep(61 * 1000);
+      app.click("pauseResumeButton");
+      expectEqual(app.visible("breakCard"), true, "휴식 화면");
+      return "일시 정지 대신 휴식 시작";
+    });
+
+    test("RT-08", "휴식 응답이 없으면 0%가 아니라 '응답 없음'(D-05)", async () => {
+      const app = await startWork(20);
+      app.tick(10 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("totalWorkTime"), "00:10", "작업시간");
+      expectEqual(app.text("completionRate"), "응답 없음", "수행률 표시");
+      return "작업 00:10, 수행률 '응답 없음'";
+    });
+
+    test("RT-09", "휴식 연기: 연기 1회면 수행률 0%", async () => {
+      const app = await startWork(1);
+      app.tick(60 * 1000);
+      app.click("postponeBreakButton");
+      expectEqual(app.visible("workCard"), true, "연기 뒤 다음 작업 주기");
+      app.click("endSessionButton");
+      expectEqual(app.text("resultPostponedBreaks"), "1", "연기 횟수");
+      expectEqual(app.text("completionRate"), "0%", "수행률");
+      return "연기 1, 수행률 0%";
+    });
+
+    test("RT-10", "20초가 지나기 전에는 휴식 완료가 기록되지 않음", async () => {
+      const app = await startWork(1);
+      app.tick(60 * 1000);
+      app.tick(10 * 1000);
+      app.win.finishBreak(true);
+      expectEqual(app.visible("breakCard"), true, "아직 휴식 화면");
+      app.click("endSessionFromBreakButton");
+      expectEqual(app.text("resultCompletedBreaks"), "0", "완료 횟수");
+      return "10초 시점 완료 요청 무시";
+    });
+
+    test("RT-11", "일시 정지 동안의 시간은 작업시간에서 제외", async () => {
+      const app = await startWork(1);
+      app.tick(20 * 1000);
+      app.click("pauseResumeButton");
+      expectEqual(app.text("pauseResumeButton"), "계속하기", "일시 정지 상태");
+      app.sleep(5 * 60 * 1000);
+      app.click("pauseResumeButton");
+      expectEqual(app.text("workTimer"), "00:40", "남은 시간 유지");
+      app.tick(10 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("totalWorkTime"), "00:30", "작업시간");
+      return "5분 정지 제외, 작업 00:30";
+    });
+
+    test("RT-12", "자정을 넘기는 세션(23:59:30 시작)", async () => {
+      const app = await loadApp(Date.UTC(2026, 11, 11, 14, 59, 30) /* 한국시간 23:59:30 */);
+      app.click("checkButton");
+      app.typeMinutes("1");
+      app.click("applyCustomTimeButton");
+      app.click("startSessionButton");
+      app.tick(60 * 1000);
+      expectEqual(app.visible("breakCard"), true, "자정 넘어 휴식 시작");
+      app.tick(20 * 1000);
+      app.click("completeBreakButton");
+      app.tick(15 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("totalWorkTime"), "01:15", "작업시간");
+      expectEqual(app.text("completionRate"), "100%", "수행률");
+      return "날짜가 바뀌어도 작업 01:15";
+    });
+
+    test("RT-13", "1시간 이상 작업시간 표시 형식", async () => {
+      const app = await startWork(120);
+      expectEqual(app.text("workTimer"), "02:00:00", "시작 표시");
+      app.tick(61 * 60 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("totalWorkTime"), "01:01:00", "결과 표시");
+      return "02:00:00 → 결과 01:01:00";
+    });
+
+    test("RT-14", "새 세션 시작 시 입력·시간·결과 초기화", async () => {
+      const app = await startWork(1);
+      app.tick(60 * 1000);
+      app.click("postponeBreakButton");
+      app.click("endSessionButton");
+      app.click("newSessionButton");
+      expectEqual(app.visible("checkupCard"), true, "입력 화면");
+      expectEqual(app.$("fatigue").value, "0", "점수 초기화");
+      expectEqual(app.text("selectedWorkMinutes"), "20", "작업시간 20분");
+      app.click("startSessionButton");
+      app.tick(5 * 1000);
+      app.click("endSessionButton");
+      expectEqual(app.text("resultPostponedBreaks"), "0", "이전 연기 기록 초기화");
+      expectEqual(app.text("totalWorkTime"), "00:05", "이전 작업시간 초기화");
+      return "이전 세션 기록이 남지 않음";
+    });
+
+    // ── 실행 ──────────────────────────────────────────────
+    (async () => {
+      const body = document.getElementById("results");
+      if (location.protocol === "file:") {
+        const summary = document.getElementById("summary");
+        summary.className = "fail";
+        summary.innerHTML = "시험을 실행하지 않았습니다. 파일을 직접 열면(file://) 브라우저가 앱 접근을 막습니다.<br>" +
+          "EyeRest 폴더에서 <code>py -m http.server 8080</code>을 실행한 뒤 " +
+          "<code>http://localhost:8080/tests.html</code>로 열거나, 공개 주소에서 열어 주세요.";
+        document.title = "EyeRest 시험 — 웹 서버로 열어 주세요";
+        return;
+      }
+      let passed = 0;
+      for (const t of tests) {
+        const row = body.insertRow();
+        row.insertCell().textContent = t.id;
+        row.insertCell().textContent = t.name;
+        const result = row.insertCell();
+        const detail = row.insertCell();
+        result.className = "result";
+        try {
+          detail.textContent = await t.fn();
+          result.textContent = "통과";
+          result.classList.add("pass");
+          passed += 1;
+        } catch (error) {
+          detail.textContent = error.message;
+          result.textContent = "실패";
+          result.classList.add("fail");
+        }
+      }
+      const summary = document.getElementById("summary");
+      summary.textContent = `${passed} / ${tests.length} 통과` + (passed === tests.length ? "" : " — 실패 항목을 확인하세요");
+      summary.className = passed === tests.length ? "pass" : "fail";
+      document.title = `EyeRest 시험 ${passed}/${tests.length}`;
+      window.testResult = { passed, total: tests.length };
+    })();
+  </script>
+</body>
+</html>
